@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+ function signed(){return request.auth != null;}
+ function owner(id){return signed() && request.auth.uid == id;}
+ function admin(){return signed() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;}
+ match /users/{id} {
+ allow read: if owner(id)||admin();
+ allow create: if owner(id)&&request.resource.data.isAdmin==false;
+ allow update: if admin()||(owner(id)&&request.resource.data.isAdmin==resource.data.isAdmin);
+ allow delete: if admin();
+ match /achievements/{a}{allow read,write: if owner(id)||admin();}
+ }
+ match /campaigns/{id}{allow read: if signed();allow write: if admin();
+ match /progress/{uid}{allow read: if owner(uid)||admin();allow create,update: if owner(uid)&&request.resource.data.userId==uid&&request.resource.data.done is list&&request.resource.data.done.size()<=365;allow delete: if owner(uid)||admin();}}
+ match /daily_puzzles/{id}{allow read: if signed();allow write: if admin();}
+ match /completions/{id}{allow read: if signed();allow create: if signed()&&request.resource.data.userId==request.auth.uid;allow update,delete: if admin();}
+ match /books/{id}{allow read: if signed();allow write: if admin();}
+ match /club_library/{id}{allow read: if signed();allow write: if admin();}
+ match /reading_challenges/{id}{allow read: if signed();allow write: if admin();}
+ match /book_shelf_entries/{id}{allow read: if admin()||owner(resource.data.userId);allow create: if owner(request.resource.data.userId);allow update: if owner(resource.data.userId)&&request.resource.data.userId==resource.data.userId;allow delete: if owner(resource.data.userId)||admin();}
+ match /ebook_progress/{id}{allow read,delete: if owner(resource.data.userId)||admin();allow create: if owner(request.resource.data.userId);allow update: if owner(resource.data.userId)&&request.resource.data.userId==resource.data.userId;}
+ match /borrows/{id}{allow read: if admin()||owner(resource.data.borrowerId)||owner(resource.data.lenderId);allow create: if owner(request.resource.data.borrowerId);allow update: if admin()||((owner(resource.data.borrowerId)||owner(resource.data.lenderId))&&request.resource.data.borrowerId==resource.data.borrowerId&&request.resource.data.lenderId==resource.data.lenderId);}
+ match /discussion_posts/{id}{allow read: if signed();allow create: if owner(request.resource.data.userId);allow update,delete: if admin()||owner(resource.data.userId);}
+ }
+}

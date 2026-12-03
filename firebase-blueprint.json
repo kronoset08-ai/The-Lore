@@ -1,0 +1,91 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information, stats, and achievements",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "email": { "type": "string" },
+        "college": { "type": "string" },
+        "literatureClub": { "type": "string" },
+        "currentStreak": { "type": "integer" },
+        "bestStreak": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "averageSolveTime": { "type": "number" },
+        "totalPuzzlesSolved": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "isAdmin": { "type": "boolean" }
+      },
+      "required": ["userId", "username", "email", "createdAt"]
+    },
+    "DailyPuzzle": {
+      "title": "Daily Puzzle",
+      "description": "The four literature puzzles for a specific date",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "wordChallenge": { "type": "object" },
+        "connections": { "type": "object" },
+        "crossword": { "type": "object" },
+        "strands": { "type": "object" },
+        "approvedByAdmin": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "publishedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "wordChallenge", "connections", "crossword", "strands", "approvedByAdmin"]
+    },
+    "Completion": {
+      "title": "Puzzle Completion",
+      "description": "Solve history for a user and a specific puzzle",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "date": { "type": "string" },
+        "gameType": { "type": "string" },
+        "solveTime": { "type": "integer" },
+        "success": { "type": "boolean" },
+        "guesses": { "type": "array" },
+        "hintsUsed": { "type": "integer" },
+        "mistakes": { "type": "integer" },
+        "score": { "type": "integer" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "date", "gameType", "solveTime", "success", "completedAt"]
+    },
+    "Achievement": {
+      "title": "User Achievement",
+      "description": "Unlocked achievements for a user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "key": { "type": "string" },
+        "unlockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "key", "unlockedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile document indexed by userId"
+    },
+    "/daily_puzzles/{date}": {
+      "schema": "DailyPuzzle",
+      "description": "Daily puzzles document indexed by date (YYYY-MM-DD)"
+    },
+    "/completions/{completionId}": {
+      "schema": "Completion",
+      "description": "Completions for different games"
+    },
+    "/users/{userId}/achievements/{achievementId}": {
+      "schema": "Achievement",
+      "description": "Achievements unlocked by user"
+    }
+  }
+}

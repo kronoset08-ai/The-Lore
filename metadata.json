@@ -1,0 +1,6 @@
+{
+  "name": "LitGames",
+  "description": "A daily literature puzzle platform featuring Literary Word Challenge, Literary Connections, Literary Crossword, and Literary Strands.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
